@@ -1,0 +1,10 @@
+# Normalize text for Git. Windows shell entry points use CRLF at checkout.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Keep the existing line endings of the native sources and the exact manifest bytes.
+*.cpp -text !eol whitespace=cr-at-eol
+*.h -text !eol whitespace=cr-at-eol
+*.hpp -text !eol whitespace=cr-at-eol
+/manifests/client-2012.json -text !eol whitespace=cr-at-eol

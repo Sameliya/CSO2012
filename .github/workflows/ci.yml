@@ -1,0 +1,59 @@
+name: 源码检查
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-checks:
+    name: Windows 源码检查
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 按锁文件安装 Bun
+        run: |
+          npm.cmd ci --prefix scripts/windows-tools --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'Locked tool installation failed.' }
+          $bunDirectory = (Resolve-Path -LiteralPath 'scripts/windows-tools/node_modules/@oven/bun-windows-x64/bin').Path
+          $expected = (Get-Content -Raw -Encoding UTF8 -LiteralPath package.json | ConvertFrom-Json).packageManager
+          $version = & (Join-Path $bunDirectory 'bun.exe') --version
+          if ($LASTEXITCODE -ne 0 -or "bun@$version" -cne $expected) {
+            throw 'The locked Bun version must match package.json.'
+          }
+          $bunDirectory | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: 公开文件和文档链接
+        run: bun run check:repo
+
+      - name: 按锁文件安装源码依赖
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: TypeScript 类型检查
+        run: bun run typecheck
+
+      - name: Bun 单元测试
+        run: bun run test
+
+      - name: Python 单元测试
+        run: bun run test:python
+
+      - name: PowerShell 解析及桌面启动器自检
+        run: bun run check:windows

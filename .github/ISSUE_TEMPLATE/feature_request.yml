@@ -1,0 +1,17 @@
+name: 改进建议
+description: 描述想要改进的用法、入口或文档
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景
+      description: 说明当前操作遇到的困难及涉及的入口。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期望行为
+      description: 说明什么结果可以解决这个问题。请只提供可公开的案例。
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+{
+  "name": "cso2012-workspace",
+  "description": "CSO 2012 Windows launcher, local server, and host tooling",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "dev": "bun packages/master-server/src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test packages/master-server packages/tools",
+    "test:python": "python -B -m scripts.ci.test_source",
+    "check:repo": "python -B scripts/ci/check_repository.py",
+    "check:windows": "powershell.exe -NoProfile -File scripts/ci/check-windows.ps1",
+    "check:db": "bun packages/tools/postgres-check.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "5.9.3"
+  }
+}

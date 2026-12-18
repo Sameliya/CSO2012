@@ -1,0 +1,9 @@
+{
+  "name": "cso2012-local-windows-tools",
+  "private": true,
+  "description": "Local x64 tools for Windows preflight only",
+  "dependencies": {
+    "@embedded-postgres/windows-x64": "17.12.0-beta.19",
+    "@oven/bun-windows-x64": "1.4.5"
+  }
+}
