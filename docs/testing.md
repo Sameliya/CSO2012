@@ -1,5 +1,7 @@
 # 测试指南
 
+简体中文 / [English](en/testing.md)
+
 ## 源码检查
 
 在项目根目录使用 `packageManager` 指定的 Bun 与 Python 3.11 或更新版本。Windows 检查需要 Windows PowerShell 5.1 与 .NET Framework 4.8。[依赖清单](../package.json)

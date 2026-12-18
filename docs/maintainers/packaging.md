@@ -1,5 +1,7 @@
 # 便携打包与部署
 
+简体中文 / [English](../en/maintainers/packaging.md)
+
 ## 从源码打包
 
 备齐同版原包和编译工具，在项目根目录用 Windows PowerShell 5.1 运行。为每个 ZIP 选择新的输出目录。[环境准备](../getting-started.md)

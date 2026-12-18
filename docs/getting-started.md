@@ -1,5 +1,7 @@
 # 开始使用
 
+简体中文 / [English](en/getting-started.md)
+
 ## 准备原包和工具
 
 1. 使用 Windows 10 或 11 x64、Windows PowerShell 5.1 和 .NET Framework 4.8。安装带 MSVC x86 的 Visual Studio Build Tools、Windows 10 SDK 及 Visual C++ v14 x64 运行库。x86 工具链用于编译宿主，x64 运行库用于 PostgreSQL。

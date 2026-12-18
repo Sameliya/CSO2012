@@ -1,5 +1,7 @@
 # 文档
 
+简体中文 / [English](en/README.md)
+
 | 用途 | 指南 |
 | --- | --- |
 | Windows 客户端 | [环境与原包准备](getting-started.md) · [本机单人](play/single-player.md) · [双人加入](play/multiplayer.md) |

@@ -1,5 +1,7 @@
 # 本机服务与故障定位
 
+简体中文 / [English](../en/maintainers/runtime.md)
+
 ## 启停与配置
 
 | 入口 | 行为 |

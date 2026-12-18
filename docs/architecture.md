@@ -1,5 +1,7 @@
 # 架构与代码导航
 
+简体中文 / [English](en/architecture.md)
+
 客户端和服务端的 CMD 入口由 PowerShell 准备环境并启动。Bun 管理会话、房间和账本。Windows x86 宿主调用同版游戏模块，用 Direct3D 11 绘制地图和模型。[客户端入口](../Start-CSO2012.cmd) · [服务端入口](../Start-Server.cmd) · [启动编排](../scripts/open-reunion.ps1)
 
 ```mermaid

@@ -1,22 +1,38 @@
-# Keep the root directories limited to published source.
+# Keep local notes out of the published documentation.
+/*.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/CONTRIBUTING.en.md
+!/README.md
+!/README.en.md
+!/SECURITY.md
+!/THIRD_PARTY_NOTICES.md
+AGENTS.md
+
+# Keep directories limited to published source.
 /*/
 !/.github/
 !/docs/
 !/manifests/
 !/packages/
 !/scripts/
-
-# Keep local notes out of the published documentation.
-/*.md
-!/CHANGELOG.md
-!/CONTRIBUTING.md
-!/README.md
-!/SECURITY.md
-!/THIRD_PARTY_NOTICES.md
-AGENTS.md
 /docs/*/
 !/docs/maintainers/
 !/docs/play/
+!/docs/en/
+
+# Keep the English guides on the published paths.
+/docs/en/**
+!/docs/en/README.md
+!/docs/en/architecture.md
+!/docs/en/getting-started.md
+!/docs/en/testing.md
+!/docs/en/maintainers/
+!/docs/en/maintainers/packaging.md
+!/docs/en/maintainers/runtime.md
+!/docs/en/play/
+!/docs/en/play/multiplayer.md
+!/docs/en/play/single-player.md
 
 # Installed tools and build outputs.
 .local/
@@ -82,6 +98,10 @@ server.config.toml
 *.png
 *.gif
 *.webp
+*.svg
+*.svgz
+!/.github/banner.svg
+/.github/banner.svg/
 *.mp4
 *.mkv
 *.avi

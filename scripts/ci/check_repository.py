@@ -5,6 +5,7 @@ import hashlib
 from html.parser import HTMLParser
 import io
 import json
+from math import isfinite
 import os
 from pathlib import Path, PurePosixPath
 import posixpath
@@ -14,17 +15,29 @@ import subprocess
 import sys
 import unicodedata
 from urllib.parse import unquote, urlsplit
+from xml.parsers import expat
 
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_BYTES = 1024 * 1024
+BANNER = ".github/banner.svg"
+BANNER_MAX_BYTES = 120 * 1024
 MANIFEST = "manifests/client-2012.json"
 MANIFEST_SHA256 = "79b96aaa320297619fd20c46c9b59989bdfb0a5efa06427bf3f12b258b3e6135"
-REQUIRED_FILES = {
-    ".gitattributes", ".gitignore", ".github/workflows/ci.yml",
-    "LICENSE", "README.md", "THIRD_PARTY_NOTICES.md", "Start-CSO2012.cmd", "Start-Server.cmd",
+GUIDE_FILES = {
+    f"{folder}/{name}"
+    for folder in ("docs", "docs/en")
+    for name in (
+        "README.md", "architecture.md", "getting-started.md", "testing.md",
+        "maintainers/packaging.md", "maintainers/runtime.md", "play/multiplayer.md", "play/single-player.md",
+    )
+}
+REQUIRED_FILES = GUIDE_FILES | {
+    ".gitattributes", ".gitignore", ".github/workflows/ci.yml", BANNER,
+    "CONTRIBUTING.md", "CONTRIBUTING.en.md", "LICENSE", "README.md", "README.en.md",
+    "THIRD_PARTY_NOTICES.md", "Start-CSO2012.cmd", "Start-Server.cmd",
     "bun.lock", "package.json", "server.config.example.toml", "tsconfig.json", MANIFEST,
-    "docs/README.md", "packages/launcher/prepare.py", "packages/launcher/launcher.manifest",
+    "packages/launcher/prepare.py", "packages/launcher/launcher.manifest",
     "packages/master-server/package.json", "packages/master-server/src/main.ts",
     "packages/tools/package.json", "scripts/windows-tools/package.json",
     "scripts/windows-tools/package-lock.json",
@@ -34,8 +47,7 @@ REQUIRED_FILES = {
     "scripts/ci/test_client_prepare.py", "scripts/ci/test_repository.py", "scripts/ci/test_source.py",
 }
 PUBLIC_FILES = REQUIRED_FILES | {
-    ".editorconfig", ".github/pull_request_template.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
-    "docs/architecture.md", "docs/getting-started.md", "docs/testing.md", "packages/README.md",
+    ".editorconfig", ".github/pull_request_template.md", "CHANGELOG.md", "SECURITY.md", "packages/README.md",
     "packages/dedicated-host/README.md", "packages/master-server/README.md", "packages/tools/README.md",
     "packages/dedicated-host/arguments.hpp", "packages/dedicated-host/commerce-flow.hpp",
     "packages/dedicated-host/hud-transfer.hpp", "packages/dedicated-host/pair-flow.hpp",
@@ -86,6 +98,47 @@ PRIVATE_PATH = re.compile(
     re.I,
 )
 BINARY_CONTROLS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+SVG_COMMON_ATTRIBUTES = {
+    "alignment-baseline", "aria-describedby", "aria-hidden", "aria-label", "aria-labelledby",
+    "color", "dominant-baseline", "fill", "fill-opacity", "fill-rule", "font-family", "font-size",
+    "font-style", "font-weight", "id", "letter-spacing", "opacity", "paint-order", "role",
+    "shape-rendering", "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap",
+    "stroke-linejoin", "stroke-miterlimit", "stroke-opacity", "stroke-width", "text-anchor",
+    "text-rendering", "transform", "vector-effect", "word-spacing",
+}
+SVG_TEXT_POSITION = {"x", "y", "dx", "dy", "rotate", "textLength", "lengthAdjust"}
+SVG_GRADIENT_ATTRIBUTES = {"gradientTransform", "gradientUnits", "spreadMethod"}
+SVG_ATTRIBUTES = {
+    "svg": {"viewBox", "width", "height", "preserveAspectRatio", "version"},
+    "defs": set(),
+    "title": set(),
+    "desc": set(),
+    "g": set(),
+    "path": {"d", "pathLength"},
+    "rect": {"x", "y", "width", "height", "rx", "ry"},
+    "polygon": {"points"},
+    "polyline": {"points"},
+    "line": {"x1", "y1", "x2", "y2"},
+    "circle": {"cx", "cy", "r"},
+    "ellipse": {"cx", "cy", "rx", "ry"},
+    "text": SVG_TEXT_POSITION,
+    "tspan": SVG_TEXT_POSITION,
+    "linearGradient": SVG_GRADIENT_ATTRIBUTES | {"x1", "y1", "x2", "y2"},
+    "radialGradient": SVG_GRADIENT_ATTRIBUTES | {"cx", "cy", "r", "fx", "fy", "fr"},
+    "stop": {"offset", "stop-color", "stop-opacity"},
+}
+SVG_NUMBER = r"([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)"
+SVG_VIEW_BOX = re.compile(r"(?:[ \t\r\n]*,[ \t\r\n]*|[ \t\r\n]+)".join([SVG_NUMBER] * 4))
+SVG_ID = r"[A-Za-z_][A-Za-z0-9_.-]*"
+SVG_GRADIENT_REFERENCE = re.compile(rf"url\(\s*#({SVG_ID})\s*\)", re.I)
+SVG_COLOR = re.compile(r"[a-z]+|#[0-9a-f]{3,4}|#[0-9a-f]{6}(?:[0-9a-f]{2})?"
+                       r"|(?:rgba?|hsla?)\([0-9e.+%, /-]+\)", re.I)
+SVG_RESOURCE = re.compile(
+    r"//[^/\s]|\b(?:url\s*\(|(?:blob|data|file|ftp|https?|javascript|mailto|vbscript):|base64\b)", re.I,
+)
+SVG_UNSAFE_ATTRIBUTE = re.compile(r"[\\;<>@]|/\*|\bexpression\s*\(", re.I)
 
 
 def public_path(name, directory=False):
@@ -278,6 +331,94 @@ def render_markdown(sources):
     return json.loads(result.stdout)
 
 
+def valid_view_box(value):
+    match = SVG_VIEW_BOX.fullmatch(value.strip(" \t\r\n"))
+    if not match:
+        return False
+    bounds = tuple(map(float, match.groups()))
+    return all(map(isfinite, bounds)) and min(bounds[2:]) > 0
+
+
+def check_banner(document):
+    parser = expat.ParserCreate(encoding="UTF-8", namespace_separator=" ")
+    parser.buffer_text = True
+    elements = []
+    ids = {}
+    references = set()
+
+    def check_encoding(_version, encoding, _standalone):
+        if encoding and encoding.casefold() != "utf-8":
+            raise ValueError("must declare UTF-8 when specifying an XML encoding")
+
+    def check_namespace(_prefix, uri):
+        if uri != SVG_NAMESPACE:
+            raise ValueError("uses an unsupported SVG namespace")
+
+    def reject_doctype(*_):
+        raise ValueError("must not use DTDs or entity declarations")
+
+    def reject_processing_instruction(*_):
+        raise ValueError("must not use XML processing instructions")
+
+    def check_text(value):
+        if SVG_RESOURCE.search(value):
+            raise ValueError("must not use URLs or embedded resources")
+
+    def character_data(value):
+        check_text(value)
+        if value.strip() and (not elements or elements[-1] not in {"title", "desc", "text", "tspan"}):
+            raise ValueError("has text outside SVG text elements")
+
+    def start_element(qualified_name, attributes):
+        namespace, _, name = qualified_name.rpartition(" ")
+        if not elements:
+            if namespace != SVG_NAMESPACE or name != "svg":
+                raise ValueError("must have an SVG root in the SVG namespace")
+            if not valid_view_box(attributes.get("viewBox", "")):
+                raise ValueError("must have a valid SVG viewBox")
+        elif namespace != SVG_NAMESPACE or name == "svg" or name not in SVG_ATTRIBUTES:
+            raise ValueError("uses an unsupported SVG element")
+        if attributes.keys() - SVG_COMMON_ATTRIBUTES - SVG_ATTRIBUTES[name]:
+            raise ValueError("uses an unsupported SVG attribute")
+
+        for attribute, value in attributes.items():
+            if attribute in {"fill", "stroke"}:
+                reference = SVG_GRADIENT_REFERENCE.fullmatch(value.strip())
+                if reference:
+                    references.add(reference[1])
+                    continue
+            check_text(value)
+            if SVG_UNSAFE_ATTRIBUTE.search(value):
+                raise ValueError("uses unsupported SVG attribute syntax")
+            if attribute in {"color", "fill", "stop-color", "stroke"} and not SVG_COLOR.fullmatch(value.strip()):
+                raise ValueError("uses an unsupported SVG color")
+
+        if "id" in attributes:
+            identifier = attributes["id"]
+            if not re.fullmatch(SVG_ID, identifier) or identifier in ids:
+                raise ValueError("has an invalid or repeated SVG ID")
+            ids[identifier] = name
+        elements.append(name)
+
+    def end_element(_name):
+        elements.pop()
+
+    parser.XmlDeclHandler = check_encoding
+    parser.StartNamespaceDeclHandler = check_namespace
+    parser.StartDoctypeDeclHandler = reject_doctype
+    parser.ProcessingInstructionHandler = reject_processing_instruction
+    parser.CommentHandler = check_text
+    parser.CharacterDataHandler = character_data
+    parser.StartElementHandler = start_element
+    parser.EndElementHandler = end_element
+    try:
+        parser.Parse(document, True)
+    except expat.ExpatError:
+        raise ValueError("must be well-formed SVG XML") from None
+    if any(ids.get(identifier) not in {"linearGradient", "radialGradient"} for identifier in references):
+        raise ValueError("must reference gradients defined in the same SVG")
+
+
 def check_files(entries, report):
     files = set()
     directories = {"."}
@@ -294,6 +435,9 @@ def check_files(entries, report):
         directories.update(parents)
         if name == MANIFEST and hashlib.sha256(data).hexdigest() != MANIFEST_SHA256:
             report(f"The bytes of {MANIFEST!r} have changed")
+        if name == BANNER and len(data) > BANNER_MAX_BYTES:
+            report(f"{name!r} exceeds {BANNER_MAX_BYTES} bytes")
+            continue
         try:
             document = data.decode("utf-8-sig")
         except UnicodeDecodeError:
@@ -307,6 +451,11 @@ def check_files(entries, report):
             report(f"{name!r} contains a credential-like value")
         elif PRIVATE_PATH.search(document):
             report(f"{name!r} contains an absolute workstation path")
+        elif name == BANNER:
+            try:
+                check_banner(document)
+            except ValueError as error:
+                report(f"{name!r} {error}")
         elif path.suffix == ".md":
             markdown[name] = document
     for name in sorted(REQUIRED_FILES - files):

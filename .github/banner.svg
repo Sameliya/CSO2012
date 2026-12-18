@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="344" viewBox="0 0 1280 344">
+  <title>CSO 2012 Community Server</title>
+  <desc>Custom white and amber CSO 2012 lettering beside an isometric server connected to two player terminals on a dark blue field.</desc>
+  <defs>
+    <linearGradient id="background" x2="100%" y2="0%">
+      <stop offset="0" stop-color="#090f17"/>
+      <stop offset="1" stop-color="#0d1a24"/>
+    </linearGradient>
+    <radialGradient id="light" cx="76%" cy="44%" r="46%">
+      <stop offset="0" stop-color="#1b4552" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#142f3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lettering" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#fbfdff"/>
+      <stop offset="1" stop-color="#c9dce3"/>
+    </linearGradient>
+    <linearGradient id="amber" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#ffd192"/>
+      <stop offset="1" stop-color="#f48b4d"/>
+    </linearGradient>
+    <linearGradient id="chassis" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#315361"/>
+      <stop offset="1" stop-color="#172b38"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#2e6675"/>
+      <stop offset="1" stop-color="#112b3a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="344" fill="url(#background)"/>
+  <rect width="1280" height="344" fill="url(#light)"/>
+  <path d="M39 21H1239L1259 41V303L1239 323H39L21 305V39Z"
+        fill="none" stroke="#2b404d"/>
+  <path d="M21 67V39L39 21H81M1197 323H1239L1259 303V275"
+        fill="none" stroke="#52737e" stroke-width="2"/>
+  <path d="M66 70H103L109 64H141" fill="none" stroke="#4b6470" stroke-width="2"/>
+  <path d="M66 70H101" fill="none" stroke="#ffab66" stroke-width="4"/>
+
+  <!-- Cut lettering drawn as paths so the mark scales without a font. -->
+  <g transform="translate(64 102)" fill="url(#lettering)">
+    <path d="M15 0H79L90 11V32H70V21H21V95H70V84H90V105L79 116H15L0 101V15Z"/>
+    <path transform="translate(101)" d="M15 0H79L90 11V32H69V21H21V47H75L90 62V101L75 116H11L0 105V84H21V95H69V69H15L0 54V15Z"/>
+    <path transform="translate(202)" fill-rule="evenodd"
+          d="M15 0H75L90 15V101L75 116H15L0 101V15ZM21 21V95H69V21Z"/>
+  </g>
+  <g transform="translate(388 102)" fill="url(#amber)">
+    <path d="M10 0H55L65 10V48L18 86V97H65V116H0V79L47 41V19H18V31H0V10Z"/>
+    <path transform="translate(75)" fill-rule="evenodd"
+          d="M10 0H55L65 10V106L55 116H10L0 106V10ZM18 19V97H47V19Z"/>
+    <path transform="translate(148)" d="M0 22L23 0H42V97H57V116H1V97H23V25L8 35Z"/>
+    <path transform="translate(213)" d="M10 0H55L65 10V48L18 86V97H65V116H0V79L47 41V19H18V31H0V10Z"/>
+  </g>
+  <text x="65" y="271" fill="#d7e4ea" font-family="Arial, sans-serif" font-size="29"
+        font-weight="700" letter-spacing="2">COMMUNITY SERVER<tspan fill="#ffa963"> / </tspan><tspan fill="#a9c1cc" font-weight="400">WINDOWS</tspan></text>
+
+  <!-- The three stations share a projected floor and two point-to-point traces. -->
+  <path d="M688 228 973 85 1241 219 1033 323H878Z" fill="#0b171f" opacity=".66"/>
+  <g fill="none" stroke="#2c4754" opacity=".58">
+    <path d="M688 228 973 85 1241 219 1033 323M714 241 999 98M766 267 1051 124M818 293 1103 150M870 319 1155 176M967 323 1207 203"/>
+    <path d="M740 202 982 323M792 176 1077 318M844 150 1129 292M896 124 1181 266M948 98 1233 240"/>
+  </g>
+  <g fill="none" stroke-linejoin="round">
+    <path d="M798 261 843 239 855 245 921 212M1057 225 1081 237 1124 215 1166 236"
+          stroke="#10232d" stroke-width="12"/>
+    <path d="M798 261 843 239 855 245 921 212M1057 225 1081 237 1124 215 1166 236"
+          stroke="#ffac65" stroke-width="3"/>
+  </g>
+  <circle cx="855" cy="245" r="4" fill="#ffcd8d"/>
+  <circle cx="1081" cy="237" r="4" fill="#ffcd8d"/>
+
+  <g stroke-linejoin="round">
+    <!-- Central server platform and chassis. -->
+    <path d="M853 212 974 273V288L853 228Z" fill="#10222d" stroke="#33505d"/>
+    <path d="M974 273 1095 212V228L974 288Z" fill="#18303e" stroke="#3b6470"/>
+    <path d="M853 212 974 151 1095 212 974 273Z" fill="#1e3541" stroke="#58818b" stroke-width="2"/>
+    <path d="M873 212 974 161 1075 212 974 263Z" fill="none" stroke="#3f6672"/>
+    <path d="M876 224 974 273 1009 255" fill="none" stroke="#79b9c3" stroke-width="2"/>
+
+    <path d="M913 129 974 160V245L913 214Z" fill="#142631" stroke="#527681" stroke-width="2"/>
+    <path d="M974 160 1035 129V214L974 245Z" fill="url(#chassis)" stroke="#537c87" stroke-width="2"/>
+    <path d="M923 155 964 176V184L923 163ZM923 174 964 195V203L923 182ZM923 193 964 214V222L923 201Z"
+          fill="#253e4b" stroke="#365868"/>
+    <path d="M928 160 937 165M928 179 937 184M928 198 937 203" fill="none"
+          stroke="#80c0ca" stroke-width="2"/>
+    <path d="M986 177 1022 159V163L986 181ZM986 195 1022 177V181L986 199Z" fill="#0e202c"/>
+    <path d="M986 216 1013 202" stroke="#ffae65" stroke-width="3"/>
+    <path d="M1020 198 1026 195" stroke="#ffe0ac" stroke-width="3"/>
+
+    <path d="M907 117 974 151V161L907 128Z" fill="#263f4d" stroke="#5d808a"/>
+    <path d="M974 151 1041 117V128L974 161Z" fill="#355c67" stroke="#6f9ea6"/>
+    <path d="M907 117 974 83 1041 117 974 151Z" fill="#284753" stroke="#89bec5" stroke-width="2"/>
+    <path d="M927 117 974 93 1021 117 974 141Z" fill="#182f3a" stroke="#537f88"/>
+    <path d="M945 117 974 102 1003 117 974 132Z" fill="#173543" stroke="#af794e" stroke-width="2"/>
+    <path d="M957 117 974 108 991 117 974 126Z" fill="url(#amber)"/>
+
+    <!-- Foreground terminal. -->
+    <path d="M714 244 777 276V291L714 259Z" fill="#112631" stroke="#355461"/>
+    <path d="M777 276 840 244V259L777 291Z" fill="#1b3341" stroke="#42636f"/>
+    <path d="M714 244 777 212 840 244 777 276Z" fill="#233e4a" stroke="#62969e" stroke-width="2"/>
+    <path d="M734 254 777 276 816 256" fill="none" stroke="#73afb8" stroke-width="2"/>
+    <path d="M754 246 777 234 800 246 777 258Z" fill="#152936" stroke="#4b7481"/>
+    <path d="M768 221 784 229V246L768 238Z" fill="#203c48" stroke="#5b8791"/>
+    <path d="M740 176 754 169 805 195 791 202Z" fill="#426873" stroke="#78a5ac"/>
+    <path d="M791 202 805 195V227L791 234Z" fill="#294a57" stroke="#5d858e"/>
+    <path d="M740 176 791 202V234L740 208Z" fill="#122832" stroke="#84b5bb" stroke-width="2"/>
+    <path d="M746 185 785 205V225L746 205Z" fill="url(#screen)"/>
+    <path d="M752 197 775 209M752 203 764 209" stroke="#97d8df" stroke-width="2"/>
+
+    <!-- Rear terminal on its own pad. -->
+    <path d="M1098 220 1157 250V263L1098 233Z" fill="#112631" stroke="#355461"/>
+    <path d="M1157 250 1216 220V233L1157 263Z" fill="#1b3341" stroke="#42636f"/>
+    <path d="M1098 220 1157 190 1216 220 1157 250Z" fill="#203a47" stroke="#609099" stroke-width="2"/>
+    <path d="M1117 230 1157 250 1197 230" fill="none" stroke="#73afb8" stroke-width="2"/>
+    <path d="M1137 224 1157 214 1177 224 1157 234Z" fill="#152936" stroke="#4b7481"/>
+    <path d="M1151 208 1165 201V220L1151 227Z" fill="#203c48" stroke="#5b8791"/>
+    <path d="M1119 180 1170 154 1184 161 1133 187Z" fill="#426873" stroke="#78a5ac"/>
+    <path d="M1119 180 1133 187V220L1119 213Z" fill="#294a57" stroke="#5d858e"/>
+    <path d="M1133 187 1184 161V194L1133 220Z" fill="#122832" stroke="#84b5bb" stroke-width="2"/>
+    <path d="M1139 191 1178 171V191L1139 211Z" fill="url(#screen)"/>
+    <path d="M1145 199 1168 187M1145 205 1158 198" stroke="#97d8df" stroke-width="2"/>
+  </g>
+</svg>
