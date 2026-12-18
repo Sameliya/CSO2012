@@ -3,6 +3,8 @@
 ## 准备原包和工具
 
 1. 使用 Windows 10 或 11 x64、Windows PowerShell 5.1 和 .NET Framework 4.8。安装带 MSVC x86 的 Visual Studio Build Tools、Windows 10 SDK 及 Visual C++ v14 x64 运行库。x86 工具链用于编译宿主，x64 运行库用于 PostgreSQL。
+
+   Windows PowerShell 5.1 的有效执行策略须允许执行已审阅的本地脚本。若执行策略阻止准备脚本启动，请运行 `Get-ExecutionPolicy -List` 查看各作用域的设置，确认有效策略的来源。策略由组织管理时，请联系管理员。
 2. 安装 Python 3.11 或更新版本、Node.js 和 npm。在项目根目录安装原生构建所需的 Python 库。
 
    ```powershell

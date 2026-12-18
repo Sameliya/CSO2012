@@ -41,6 +41,8 @@ foreach ($line in Get-Content -LiteralPath .\SHA256SUMS.txt) {
 
 房主使用 Windows 10 或 11 x64、Windows PowerShell 5.1、.NET Framework 4.8、Visual C++ v14 x64 运行库。选短而可写的本机目录，便于使用原版模块的 Win32 ANSI 路径。保留约 3 GB 额外空间。
 
+Windows PowerShell 5.1 的有效执行策略须允许执行已审阅的本地脚本。若执行策略阻止准备脚本启动，请运行 `Get-ExecutionPolicy -List` 查看各作用域的设置，确认有效策略的来源。策略由组织管理时，请联系管理员。
+
 1. 解压服务器包，准备自己持有的同版 `cso2012.zip`。
 2. 准备离线工具目录，包含 `@oven\bun-windows-x64\bin\bun.exe` 和 `@embedded-postgres\windows-x64\native`，保留依赖附带的许可和公告。在源码目录运行 `npm.cmd ci --prefix scripts/windows-tools --ignore-scripts --no-audit --no-fund` 可按锁文件安装到 `scripts\windows-tools\node_modules`。[Windows 工具锁文件](../../scripts/windows-tools/package-lock.json)
 3. 在服务器包的解压目录运行准备脚本，将两个参数改为本机现有文件和目录。脚本会复核所选原包的运行文件、内嵌的自建程序和工具。
